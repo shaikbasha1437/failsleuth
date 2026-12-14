@@ -1,0 +1,47 @@
+# Investigate a red test job and put the findings in the job summary.
+# Assumes the test job uploaded its JUnit files as the "junit" artifact, and that
+# scripts/export_context.sh (your own) writes the context bundle: the commits in the push,
+# recent history per test and the owners map.
+name: Investigate test failures
+
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  investigate:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "failsleuth @ git+https://github.com/shaikbasha1437/failsleuth.git"
+      - uses: actions/download-artifact@v4
+        with:
+          name: junit
+          path: junit
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Export the context bundle
+        run: ./scripts/export_context.sh > context.json   # your own export
+      - name: Investigate
+        run: |
+          status=0
+          # decisions.json is reviewed and committed by whoever is on triage duty; drafts not in it
+          # stay as drafts.
+          failsleuth investigate junit/*.xml -c context.json --decisions ci/decisions.json \
+            --github-summary "$GITHUB_STEP_SUMMARY" --json failsleuth.json || status=$?
+          # 1 just means tests failed, which we already know
+          test "$status" -le 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: failsleuth-report
+          path: failsleuth.json

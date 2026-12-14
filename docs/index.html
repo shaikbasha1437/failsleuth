@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>failsleuth: LangGraph test failure investigator, in your browser</title>
+<meta name="description" content="Investigate a red CI run from its JUnit XML: cluster failures by root cause, tell regressions from flaky tests and environment problems, find the commit and team behind a regression, and review the drafted bug reports. Runs entirely in your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>failsleuth <span class="ver" id="ver"></span></h1>
+    <p class="lede">A LangGraph agent that investigates a red test run. It reads the JUnit XML and whatever context you have (commits, history, owners, logs, the runner's services), groups failures that share a <b>root cause</b>, labels each group <b>regression</b>, <b>flaky</b>, <b>environment</b>, <b>test data</b> or <b>unknown</b>, names the commit and team behind regressions, and drafts the tickets. Drafts stop at a human review gate.</p>
+    <p class="links"><a href="https://github.com/shaikbasha1437/failsleuth">Source on GitHub</a> · This page is a JavaScript port of the Python package and runs entirely in your browser. Nothing is uploaded and no model is called.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="input">
+    <h2>1. Test reports and context</h2>
+    <p class="muted">The sample is a made-up shop API run: three JUnit reports with 60 tests and eight planted problems, plus decoys. Edit any file, paste your own JUnit XML, or open files from your disk (they are read locally).</p>
+    <div class="row">
+      <button id="load-sample" type="button">Load sample run</button>
+      <button id="clear-all" type="button">Start empty</button>
+      <label class="file">Open files <input id="files" type="file" multiple accept=".xml,.json,application/xml,text/xml,application/json"></label>
+    </div>
+    <div class="row">
+      <label>Fail on
+        <select id="fail-on">
+          <option value="any" selected>any failing test</option>
+          <option value="regression">regressions only</option>
+          <option value="never">never</option>
+        </select>
+      </label>
+      <label>Green history after <input id="history-min" type="number" min="1" value="3"> passing runs</label>
+      <label class="check"><input id="use-context" type="checkbox" checked> Use the context bundle</label>
+      <button id="run" type="button" class="primary">Investigate</button>
+    </div>
+    <details id="editor-box">
+      <summary>Edit the inputs (<span id="file-count">0 JUnit files</span>)</summary>
+      <div id="junit-list"></div>
+      <div class="row"><button id="add-junit" type="button">Add a JUnit file</button></div>
+      <label class="block" for="context">Context bundle (JSON; every key is optional)</label>
+      <textarea id="context" spellcheck="false"></textarea>
+    </details>
+    <div id="error" class="error" hidden></div>
+  </section>
+
+  <section class="card" id="trace-card">
+    <h2>2. LangGraph state trace</h2>
+    <ol id="trace" class="trace"></ol>
+    <p class="muted small">Conditional edges: a green run goes from <code>fingerprint</code> straight to <code>report</code>; <code>attribute</code> runs only for regression or test data clusters when the context lists commits; <code>human_review</code> runs when drafts wait for review or decisions were given. There the graph calls <code>interrupt()</code> and waits for <code>Command(resume=...)</code>.</p>
+  </section>
+
+  <section class="card" id="summary-card" hidden>
+    <h2>3. What failed</h2>
+    <div id="stats" class="stats"></div>
+    <h3>Clusters by class</h3>
+    <div id="classes" class="bars"></div>
+    <div id="notes"></div>
+  </section>
+
+  <section class="card" id="clusters-card" hidden>
+    <h2>4. Clusters, evidence and attribution</h2>
+    <p class="muted small">Each cluster is one fingerprint: exception type, normalised message and innermost application frame.</p>
+    <div id="clusters"></div>
+  </section>
+
+  <section class="card" id="review-card" hidden>
+    <h2>5. Human review gate <span class="badge">interrupt()</span></h2>
+    <p class="muted">The graph is paused inside <code>human_review</code>. Approve, reject or edit each draft, then resume. Drafts you leave undecided stay as drafts.</p>
+    <div class="row">
+      <button id="use-sample-decisions" type="button">Use the sample's decisions</button>
+      <button id="approve-all" type="button">Approve all</button>
+      <button id="reject-all" type="button">Reject all</button>
+    </div>
+    <div id="pending"></div>
+    <div class="row"><button id="resume" type="button" class="primary">Resume the graph</button></div>
+  </section>
+
+  <section class="card" id="drafts-card" hidden>
+    <h2>6. Drafts</h2>
+    <div id="drafts"></div>
+    <div id="answer-key"></div>
+  </section>
+
+  <section class="card" id="report-card" hidden>
+    <h2>7. Report</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" data-fmt="text" class="on">Text</button>
+      <button type="button" data-fmt="markdown">Markdown</button>
+      <button type="button" data-fmt="github">Job summary</button>
+      <button type="button" data-fmt="json">JSON</button>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <pre id="report" class="report"></pre>
+  </section>
+</main>
+
+<footer class="wrap muted small">
+  <p>MIT licensed. Every test, commit, author, team, host and log line in the sample is invented. failsleuth reads exported test reports; it is not affiliated with any CI or test framework vendor.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="failsleuth.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

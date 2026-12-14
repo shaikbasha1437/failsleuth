@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "failsleuth"
+version = "0.1.0"
+description = "Test failure investigator built on LangGraph: cluster CI test failures by fingerprint, tell regressions from flaky, environment and test-data problems, find the suspect commit and draft reviewed bug reports."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Basha Shaik" }]
+keywords = [
+  "junit",
+  "ci",
+  "test-failures",
+  "flaky-tests",
+  "regression",
+  "root-cause-analysis",
+  "triage",
+  "qa",
+  "langgraph",
+  "human-in-the-loop",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = [
+  "langgraph>=1.0,<2",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+openai = ["langchain-openai>=1.0,<2"]
+test = ["pytest>=7", "pytest-cov>=4", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/shaikbasha1437/failsleuth"
+Source = "https://github.com/shaikbasha1437/failsleuth"
+Issues = "https://github.com/shaikbasha1437/failsleuth/issues"
+Changelog = "https://github.com/shaikbasha1437/failsleuth/blob/main/CHANGELOG.md"
+Demo = "https://shaikbasha1437.github.io/failsleuth/"
+
+[project.scripts]
+failsleuth = "failsleuth.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/failsleuth"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/failsleuth", "tests", "examples", "scripts", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["failsleuth"]
+branch = true
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
