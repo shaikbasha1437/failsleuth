@@ -1,5 +1,6 @@
 # failsleuth
 
+[![PyPI](https://img.shields.io/pypi/v/failsleuth)](https://pypi.org/project/failsleuth/)
 [![CI](https://github.com/shaikbasha1437/failsleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/shaikbasha1437/failsleuth/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/badge/demo-in%20your%20browser-46c9b4)](https://shaikbasha1437.github.io/failsleuth/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/shaikbasha1437/failsleuth/blob/main/LICENSE)
@@ -12,10 +13,8 @@ The analysis is rule-based and deterministic, so it runs offline in tests, CI an
 
 ## Quick start
 
-failsleuth is not on PyPI yet. Install it from the repository:
-
 ```sh
-pip install "failsleuth @ git+https://github.com/shaikbasha1437/failsleuth.git"
+pip install failsleuth
 failsleuth sample                      # writes failsleuth-sample/ with made-up data
 failsleuth investigate failsleuth-sample/junit/unit.xml failsleuth-sample/junit/integration.xml \
   failsleuth-sample/junit/e2e.xml -c failsleuth-sample/context.json \
@@ -27,8 +26,10 @@ failsleuth investigate failsleuth-sample/junit/unit.xml failsleuth-sample/junit/
 Optional extra, to let an OpenAI chat model reword the drafts:
 
 ```sh
-pip install "failsleuth[openai] @ git+https://github.com/shaikbasha1437/failsleuth.git"
+pip install "failsleuth[openai]"
 ```
+
+To install from the repository instead: `pip install "failsleuth @ git+https://github.com/shaikbasha1437/failsleuth.git"`.
 
 The sample is a made-up shop API test run (three JUnit reports, 60 tests, hosts under `example.com`) with problems planted on purpose, listed [below](#the-bundled-sample). Its `decisions.json` holds a reviewer's answers for the drafts. The run prints:
 

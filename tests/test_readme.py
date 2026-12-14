@@ -26,16 +26,16 @@ def test_readme_lists_the_sample_and_install_line():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     b = _builder()
     assert b.planted() in readme and b.decoys() in readme
-    assert "not on PyPI yet" in readme
+    assert "pip install failsleuth\n" in readme
+    assert 'pip install "failsleuth[openai]"' in readme
+    assert (
+        "[![PyPI](https://img.shields.io/pypi/v/failsleuth)](https://pypi.org/project/failsleuth/)"
+        in readme
+    )
+    assert "not on PyPI yet" not in readme
     assert (
         'pip install "failsleuth @ git+https://github.com/shaikbasha1437/failsleuth.git"' in readme
     )
-    assert (
-        'pip install "failsleuth[openai] @ git+https://github.com/shaikbasha1437/failsleuth.git"'
-        in readme
-    )
-    assert "pip install failsleuth\n" not in readme
-    assert "img.shields.io/pypi" not in readme
     assert "not affiliated" in readme
     assert "https://shaikbasha1437.github.io/failsleuth/" in readme
     assert "flakeprobe" in readme and "testscrub" in readme

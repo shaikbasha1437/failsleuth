@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install "failsleuth @ git+https://github.com/shaikbasha1437/failsleuth.git"
+      - run: pip install failsleuth
       - uses: actions/download-artifact@v4
         with:
           name: junit
